@@ -1,6 +1,6 @@
 # Final multi-item experiment checkpoints
 
-This directory contains the three selected **ViT-family** checkpoints used for the final 1-5 garment experiment. SmolVLM checkpoints, training datasets, feature caches, videos, and dependency environments are intentionally not included.
+The three selected **ViT-family** checkpoints from the final 1-5 garment experiment are distributed as GitHub Release assets. The release includes the imitation, PPO, and DAgger training checkpoints.
 
 All three controllers use the same camera-only policy interface:
 
@@ -9,13 +9,15 @@ All three controllers use the same camera-only policy interface:
 - No simulator state, robot pose, inventory flag, progress signal, or action-legality mask as policy input.
 - Training and evaluation on rooms containing 1-5 garments, with a 512-action limit.
 
-## Included checkpoints
+## Download the checkpoints
 
-| Method | Local checkpoint | Description |
-|---|---|---|
-| Imitation | `vit/epoch-060.pt` | Behavior-cloning ViT trained on 1,200 expert episodes. Epoch 60 was selected from epochs 20, 40, and 60 using 300 validation episodes. This checkpoint initializes both PPO and DAgger. |
-| PPO | `ppo/best.pt` | ViT actor fine-tuned with PPO. Training ran to 300,000 transitions; validation selected the checkpoint at approximately 210,000 transitions. |
-| DAgger | `dagger/round-04/policy.pt` | ViT fine-tuned through four DAgger rounds, using 20,000 policy-visited expert labels and 4,000 optimizer updates. Validation selected round 4. |
+Open [GitHub Releases](https://github.com/MangoSalsaS/clean_room/releases) and download the files from the **Checkpoints** release. Create the parent directories as needed and save each asset at the path shown below, relative to `final-experiment/`. The loading and evaluation examples use these paths.
+
+| Method | Release asset | Local checkpoint | Description |
+|---|---|---|---|
+| Imitation | `vit-imitation-epoch-060.pt` | `vit/epoch-060.pt` | Behavior-cloning ViT trained on 1,200 expert episodes. Epoch 60 was selected from epochs 20, 40, and 60 using 300 validation episodes. This checkpoint initializes both PPO and DAgger. |
+| PPO | `ppo-vit-best.pt` | `ppo/best.pt` | ViT actor fine-tuned with PPO. Training ran to 300,000 transitions; validation selected the checkpoint at approximately 210,000 transitions. |
+| DAgger | `dagger-vit-round-04.pt` | `dagger/round-04/policy.pt` | ViT fine-tuned through four DAgger rounds, using 20,000 policy-visited expert labels and 4,000 optimizer updates. Validation selected round 4. |
 
 These are full training checkpoints rather than stripped inference-only weights:
 
@@ -37,7 +39,7 @@ See `report.md` for results by garment count and `comparison.json` for the full 
 
 ## Loading an actor
 
-Only load PyTorch checkpoints from a source you trust. These files were copied directly from the completed X3 experiment and verified by SHA-256.
+Only load PyTorch checkpoints from a source you trust. The files come from the completed X3 experiment. Check the SHA-256 hashes below after downloading. Run this example from `python/`.
 
 ```python
 from pathlib import Path
@@ -69,7 +71,7 @@ cd ..
 npm run dev -- --host 127.0.0.1
 ```
 
-In another terminal, from `python/`, evaluate one of the packaged checkpoints on fresh seeds:
+In another terminal, from `python/`, evaluate one of the downloaded checkpoints on fresh seeds:
 
 ```bash
 uv run python -m clean_room_env.learning.evaluate \
@@ -87,17 +89,17 @@ Substitute `../final-experiment/vit/epoch-060.pt` or `../final-experiment/dagger
 
 ## Integrity
 
-| Checkpoint | SHA-256 |
+| Release asset | SHA-256 |
 |---|---|
-| `vit/epoch-060.pt` | `e760521618253eccdce79e5438fcdd49d48f8ba75e4a182ab33888532380cdd0` |
-| `ppo/best.pt` | `031fa3197ca0248b213605efcd29df3bf4dc47ba986e52c94765541443e62c5a` |
-| `dagger/round-04/policy.pt` | `11f14d238dbed712081f9fb8a03a5f5dba164ac607ab7f8d3328314f8027c5b6` |
+| `vit-imitation-epoch-060.pt` | `e760521618253eccdce79e5438fcdd49d48f8ba75e4a182ab33888532380cdd0` |
+| `ppo-vit-best.pt` | `031fa3197ca0248b213605efcd29df3bf4dc47ba986e52c94765541443e62c5a` |
+| `dagger-vit-round-04.pt` | `11f14d238dbed712081f9fb8a03a5f5dba164ac607ab7f8d3328314f8027c5b6` |
 
-The paths in `selected.json` are the original X3 provenance paths. The portable local copies are the relative paths listed in this README.
+The paths in `selected.json` are the original X3 provenance paths. Use the download table above to map each release asset to its local path.
 
 ## Related documentation
 
 - `../docs/exp/multi-item.md`: full data-collection, training, selection, and evaluation protocol.
 - `report.md`: compact result tables.
-- `comparison.json`: complete six-policy comparison, including SmolVLM results; SmolVLM checkpoints are not included in this package.
+- `comparison.json`: complete six-policy comparison, including SmolVLM results. The release assets cover the three ViT-family methods.
 - `protocol.json`: fixed seeds, item-count rule, methods, and selection criteria.
