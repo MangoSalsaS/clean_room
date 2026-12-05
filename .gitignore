@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Local env and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and editor
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.pyc
+*.egg-info/
+
+# Local capture output from the demo / shoot tools
+tools/shots/
+python/demo_robot.jpg
+python/demo_overview.jpg
+
+# Playwright artifacts
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Local experiment environments, caches, datasets and checkpoints
+/runtime/
+
+# Local model checkpoints and evaluation output
+/final-experiment/**/*.pt
+/local-results/

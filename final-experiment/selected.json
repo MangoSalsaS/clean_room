@@ -1,0 +1,8 @@
+{
+  "imitation": "/fsx/home/kranasinghe/test_tmp/runtime/runs/multi-item-v1/vit/epoch-060.pt",
+  "ppo": "/fsx/home/kranasinghe/test_tmp/runtime/runs/multi-item-v1/ppo/best.pt",
+  "dagger": "/fsx/home/kranasinghe/test_tmp/runtime/runs/multi-item-v1/dagger/round-04/policy.pt",
+  "smolvlm-42": "/fsx/home/kranasinghe/test_tmp/runtime/runs/multi-item-v1/smolvlm/seed-42/epoch-030",
+  "smolvlm-43": "/fsx/home/kranasinghe/test_tmp/runtime/runs/multi-item-v1/smolvlm/seed-43/epoch-030",
+  "smolvlm-44": "/fsx/home/kranasinghe/test_tmp/runtime/runs/multi-item-v1/smolvlm/seed-44/epoch-030"
+}

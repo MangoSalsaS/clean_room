@@ -1,0 +1,230 @@
+:root {
+  color-scheme: dark;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #15161a;
+}
+
+#stage {
+  display: flex;
+  height: 100%;
+  width: 100%;
+}
+
+.pane {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+#overview-pane {
+  flex: 1.7;
+}
+
+#robot-pane {
+  flex: 1;
+  border-left: 1px solid rgb(255 255 255 / 12%);
+}
+
+.pane canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #9aa7b2;
+}
+
+.pane-label {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 2;
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgb(18 18 20 / 55%);
+  color: #eceef1;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+#overview-pane .pane-label {
+  top: 88px;
+}
+
+#tally {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 3;
+  min-width: 132px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgb(18 18 20 / 62%);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgb(255 255 255 / 10%);
+  color: #eceef1;
+  font-size: 13px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  pointer-events: none;
+}
+
+.tally-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+}
+
+.tally-row + .tally-row {
+  margin-top: 4px;
+}
+
+.tally-label {
+  color: #b9bec6;
+}
+
+#tally [data-tally-correct] {
+  color: #7ee081;
+}
+
+#tally [data-tally-untidy] {
+  color: #ffb347;
+}
+
+#hud {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 3;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgb(18 18 20 / 62%);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgb(255 255 255 / 10%);
+  color: #eceef1;
+  font-size: 13px;
+  line-height: 1.5;
+  user-select: none;
+  pointer-events: none;
+  max-width: min(420px, calc(100vw - 32px));
+}
+
+.hud-title {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.hud-keys {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #b9bec6;
+}
+
+.hud-readout {
+  margin: 8px 0 0;
+  color: #b9bec6;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-readout span {
+  color: #eceef1;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  background: rgb(255 255 255 / 8%);
+  font: inherit;
+  font-size: 12px;
+  text-align: center;
+}
+
+#gt-panel {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 320px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgb(18 18 20 / 78%);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgb(255 255 255 / 10%);
+  color: #eceef1;
+  font-size: 12px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  pointer-events: none;
+  z-index: 4;
+}
+
+#gt-panel .group + .group {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgb(255 255 255 / 8%);
+}
+
+#gt-panel h2 {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b929c;
+}
+
+#gt-panel .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#gt-panel .row > span:first-child {
+  color: #9aa1aa;
+}
+
+#gt-panel .row > span:last-child {
+  text-align: right;
+}
+
+#gt-panel .good {
+  color: #7ee081;
+}
+
+#gt-panel .warn {
+  color: #ffb347;
+}
+
+#gt-panel .bad {
+  color: #ff7a7a;
+}
+
+@media (max-width: 1100px) {
+  #stage {
+    flex-direction: column;
+  }
+
+  #overview-pane,
+  #robot-pane {
+    flex: 1;
+  }
+
+  #robot-pane {
+    border-left: 0;
+    border-top: 1px solid rgb(255 255 255 / 12%);
+  }
+}

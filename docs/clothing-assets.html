@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clothing assets</title>
+  <style>
+    :root {
+      --bg: #1b1c1e;
+      --panel: #26282c;
+      --ink: #f3f0ea;
+      --muted: #b7b3ab;
+      --line: #3a3d43;
+      --fill: #6b7280;
+      --mark: #f4efe6;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 ui-sans-serif, system-ui, sans-serif; }
+    header {
+      position: sticky; top: 0; z-index: 2;
+      display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: baseline;
+      padding: 16px 24px; background: #16171a; border-bottom: 1px solid var(--line);
+    }
+    header h1 { margin: 0; font-size: 1.15rem; font-weight: 650; }
+    header p { margin: 0; color: var(--muted); max-width: 52rem; }
+    .controls { display: flex; gap: 16px; align-items: center; margin-left: auto; color: var(--muted); }
+    .controls label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+    main { padding: 20px 24px 48px; display: grid; gap: 28px; }
+    section h2 {
+      margin: 0 0 12px; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--muted); font-weight: 650;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    figure {
+      margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+      overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: auto; background: #32343a; }
+    figcaption { padding: 8px 12px 10px; }
+    figcaption strong { display: block; font-size: 0.95rem; }
+    figcaption span { color: var(--muted); font-size: 0.8rem; }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Clothing assets</h1>
+      <p>All 24 silhouettes from the catalog, same gray fill. Shape only — no instance colors.</p>
+    </div>
+    <div class="controls">
+      <label><input type="radio" name="view" value="threeQuarter" checked /> 3/4 view</label>
+      <label><input type="radio" name="view" value="top" /> Top view</label>
+      <label><input id="spin" type="checkbox" checked /> Spin</label>
+    </div>
+  </header>
+  <main id="gallery"></main>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const CATALOG = [
+      {
+        category: 'headwear',
+        drawer: 'top_left',
+        items: [
+          ['cap', 'Baseball cap'],
+          ['beanie', 'Beanie'],
+          ['brim_hat', 'Wide-brim hat'],
+          ['scarf', 'Scarf'],
+          ['visor', 'Sun visor'],
+          ['earflap_hat', 'Earflap hat'],
+        ],
+      },
+      {
+        category: 'innerwear',
+        drawer: 'top_right',
+        items: [
+          ['briefs', 'Briefs'],
+          ['boxers', 'Boxers'],
+          ['undershirt', 'Undershirt'],
+          ['camisole', 'Camisole'],
+          ['socks', 'Socks'],
+          ['long_underwear', 'Long underwear'],
+        ],
+      },
+      {
+        category: 'tops',
+        drawer: 'middle',
+        items: [
+          ['tshirt', 'T-shirt'],
+          ['longsleeve', 'Long-sleeve'],
+          ['polo', 'Polo'],
+          ['hoodie', 'Hoodie'],
+          ['tank', 'Tank top'],
+          ['sweater', 'Sweater'],
+        ],
+      },
+      {
+        category: 'bottoms',
+        drawer: 'bottom',
+        items: [
+          ['pants', 'Pants'],
+          ['shorts', 'Shorts'],
+          ['jeans', 'Jeans'],
+          ['skirt', 'Skirt'],
+          ['sweatpants', 'Sweatpants'],
+          ['cargo_shorts', 'Cargo shorts'],
+        ],
+      },
+    ];
+
+    const FILL = 0x6b7280;
+    const MARK = 0xf4efe6;
+    const SIZE = 240;
+
+    function fillMat() {
+      return new THREE.MeshStandardMaterial({ color: FILL, roughness: 0.55, metalness: 0.04 });
+    }
+    function markMat() {
+      return new THREE.MeshStandardMaterial({ color: MARK, roughness: 0.4, metalness: 0, emissive: MARK, emissiveIntensity: 0.12 });
+    }
+    function fill(geo, mat) { return new THREE.Mesh(geo, mat); }
+    function mark(geo, mat) { return new THREE.Mesh(geo, mat); }
+    function hemisphere(r) {
+      return new THREE.SphereGeometry(r, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+    }
+    function rim(root) {
+      const lineMat = new THREE.LineBasicMaterial({ color: 0x1a1a1a });
+      root.traverse((node) => {
+        if (!(node instanceof THREE.Mesh)) return;
+        node.add(new THREE.LineSegments(new THREE.EdgesGeometry(node.geometry, 25), lineMat));
+      });
+    }
+
+    function buildGarmentMesh(variant) {
+      const g = new THREE.Group();
+      const f = fillMat();
+      const m = markMat();
+      switch (variant) {
+        case 'cap': {
+          g.add(fill(new THREE.CylinderGeometry(0.09, 0.1, 0.07, 14), f));
+          g.children[0].position.y = 0.045;
+          const brim = fill(new THREE.BoxGeometry(0.12, 0.016, 0.1), f);
+          brim.position.set(0, 0.016, 0.09);
+          const badge = mark(new THREE.CircleGeometry(0.035, 12), m);
+          badge.rotation.x = -Math.PI / 2;
+          badge.position.y = 0.082;
+          g.add(brim, badge);
+          break;
+        }
+        case 'beanie': {
+          const hat = fill(hemisphere(0.11), f);
+          hat.position.y = 0.01;
+          const pom = mark(new THREE.SphereGeometry(0.028, 10, 8), m);
+          pom.position.y = 0.12;
+          g.add(hat, pom);
+          break;
+        }
+        case 'brim_hat': {
+          const brim = fill(new THREE.CylinderGeometry(0.14, 0.14, 0.012, 22), f);
+          brim.position.y = 0.01;
+          const crown = fill(new THREE.CylinderGeometry(0.07, 0.075, 0.06, 14), f);
+          crown.position.y = 0.045;
+          const badge = mark(new THREE.CircleGeometry(0.03, 12), m);
+          badge.rotation.x = -Math.PI / 2;
+          badge.position.y = 0.078;
+          g.add(brim, crown, badge);
+          break;
+        }
+        case 'scarf': {
+          const loop = fill(new THREE.TorusGeometry(0.08, 0.022, 8, 18), f);
+          loop.rotation.x = Math.PI / 2.3;
+          loop.position.y = 0.05;
+          const tail = fill(new THREE.BoxGeometry(0.045, 0.02, 0.12), f);
+          tail.position.set(0.02, 0.02, 0.12);
+          const badge = mark(new THREE.CircleGeometry(0.022, 10), m);
+          badge.rotation.x = -Math.PI / 2;
+          badge.position.set(0, 0.075, 0);
+          g.add(loop, tail, badge);
+          break;
+        }
+        case 'visor': {
+          const ring = fill(new THREE.TorusGeometry(0.08, 0.016, 8, 18), f);
+          ring.rotation.x = Math.PI / 2;
+          ring.position.y = 0.035;
+          const brim = fill(new THREE.BoxGeometry(0.14, 0.014, 0.09), f);
+          brim.position.set(0, 0.02, 0.1);
+          const badge = mark(new THREE.CircleGeometry(0.022, 10), m);
+          badge.rotation.x = -Math.PI / 2;
+          badge.position.set(0, 0.052, -0.02);
+          g.add(ring, brim, badge);
+          break;
+        }
+        case 'earflap_hat': {
+          const hat = fill(hemisphere(0.1), f);
+          hat.position.y = 0.01;
+          const earL = fill(new THREE.BoxGeometry(0.04, 0.06, 0.03), f);
+          const earR = earL.clone();
+          earL.position.set(-0.09, 0.03, 0);
+          earR.position.set(0.09, 0.03, 0);
+          const badge = mark(new THREE.CircleGeometry(0.03, 12), m);
+          badge.rotation.x = -Math.PI / 2;
+          badge.position.y = 0.105;
+          g.add(hat, earL, earR, badge);
+          break;
+        }
+        case 'briefs': {
+          const left = fill(new THREE.BoxGeometry(0.055, 0.03, 0.1), f);
+          const right = left.clone();
+          left.position.set(-0.04, 0.02, 0);
+          right.position.set(0.04, 0.02, 0);
+          const waist = fill(new THREE.BoxGeometry(0.13, 0.02, 0.04), f);
+          waist.position.set(0, 0.035, -0.04);
+          const strapL = mark(new THREE.BoxGeometry(0.012, 0.04, 0.012), m);
+          const strapR = strapL.clone();
+          strapL.position.set(-0.03, 0.055, -0.04);
+          strapR.position.set(0.03, 0.055, -0.04);
+          g.add(left, right, waist, strapL, strapR);
+          break;
+        }
+        case 'boxers': {
+          const legL = fill(new THREE.BoxGeometry(0.07, 0.035, 0.1), f);
+          const legR = legL.clone();
+          legL.position.set(-0.045, 0.02, 0);
+          legR.position.set(0.045, 0.02, 0);
+          const waist = fill(new THREE.BoxGeometry(0.15, 0.025, 0.05), f);
+          waist.position.set(0, 0.04, -0.02);
+          const strapL = mark(new THREE.BoxGeometry(0.012, 0.045, 0.012), m);
+          const strapR = strapL.clone();
+          strapL.position.set(-0.035, 0.07, -0.02);
+          strapR.position.set(0.035, 0.07, -0.02);
+          g.add(legL, legR, waist, strapL, strapR);
+          break;
+        }
+        case 'undershirt': {
+          const body = fill(new THREE.BoxGeometry(0.14, 0.035, 0.12), f);
+          body.position.y = 0.02;
+          const strapL = mark(new THREE.BoxGeometry(0.018, 0.055, 0.018), m);
+          const strapR = strapL.clone();
+          strapL.position.set(-0.045, 0.06, -0.03);
+          strapR.position.set(0.045, 0.06, -0.03);
+          g.add(body, strapL, strapR);
+          break;
+        }
+        case 'camisole': {
+          const body = fill(new THREE.BoxGeometry(0.1, 0.03, 0.11), f);
+          body.position.y = 0.02;
+          const strapL = mark(new THREE.BoxGeometry(0.012, 0.09, 0.012), m);
+          const strapR = strapL.clone();
+          strapL.position.set(-0.03, 0.07, -0.02);
+          strapR.position.set(0.03, 0.07, -0.02);
+          g.add(body, strapL, strapR);
+          break;
+        }
+        case 'socks': {
+          const sock = (x) => {
+            const cuff = fill(new THREE.BoxGeometry(0.045, 0.04, 0.05), f);
+            cuff.position.set(x, 0.03, -0.03);
+            const foot = fill(new THREE.BoxGeometry(0.045, 0.025, 0.08), f);
+            foot.position.set(x, 0.015, 0.04);
+            const strap = mark(new THREE.BoxGeometry(0.03, 0.01, 0.01), m);
+            strap.position.set(x, 0.055, -0.03);
+            g.add(cuff, foot, strap);
+          };
+          sock(-0.055);
+          sock(0.055);
+          break;
+        }
+        case 'long_underwear': {
+          const legL = fill(new THREE.BoxGeometry(0.04, 0.03, 0.22), f);
+          const legR = legL.clone();
+          legL.position.set(-0.035, 0.018, 0);
+          legR.position.set(0.035, 0.018, 0);
+          const waist = fill(new THREE.BoxGeometry(0.11, 0.025, 0.045), f);
+          waist.position.set(0, 0.032, -0.08);
+          const strapL = mark(new THREE.BoxGeometry(0.012, 0.04, 0.012), m);
+          const strapR = strapL.clone();
+          strapL.position.set(-0.025, 0.06, -0.08);
+          strapR.position.set(0.025, 0.06, -0.08);
+          g.add(legL, legR, waist, strapL, strapR);
+          break;
+        }
+        case 'tshirt': {
+          const body = fill(new THREE.BoxGeometry(0.14, 0.04, 0.13), f);
+          body.position.y = 0.025;
+          const sleeveL = fill(new THREE.BoxGeometry(0.07, 0.03, 0.06), f);
+          const sleeveR = sleeveL.clone();
+          sleeveL.position.set(-0.1, 0.025, 0.01);
+          sleeveR.position.set(0.1, 0.025, 0.01);
+          const collar = mark(new THREE.BoxGeometry(0.06, 0.012, 0.025), m);
+          collar.position.set(0, 0.05, -0.055);
+          g.add(body, sleeveL, sleeveR, collar);
+          break;
+        }
+        case 'longsleeve': {
+          const body = fill(new THREE.BoxGeometry(0.13, 0.04, 0.12), f);
+          body.position.y = 0.025;
+          const sleeveL = fill(new THREE.BoxGeometry(0.12, 0.025, 0.045), f);
+          const sleeveR = sleeveL.clone();
+          sleeveL.position.set(-0.12, 0.022, 0.01);
+          sleeveR.position.set(0.12, 0.022, 0.01);
+          const collar = mark(new THREE.BoxGeometry(0.055, 0.012, 0.022), m);
+          collar.position.set(0, 0.05, -0.05);
+          g.add(body, sleeveL, sleeveR, collar);
+          break;
+        }
+        case 'polo': {
+          const body = fill(new THREE.BoxGeometry(0.14, 0.04, 0.13), f);
+          body.position.y = 0.025;
+          const sleeveL = fill(new THREE.BoxGeometry(0.065, 0.03, 0.055), f);
+          const sleeveR = sleeveL.clone();
+          sleeveL.position.set(-0.095, 0.025, 0.01);
+          sleeveR.position.set(0.095, 0.025, 0.01);
+          const colL = mark(new THREE.BoxGeometry(0.03, 0.012, 0.04), m);
+          const colR = colL.clone();
+          colL.rotation.y = 0.45;
+          colR.rotation.y = -0.45;
+          colL.position.set(-0.018, 0.05, -0.055);
+          colR.position.set(0.018, 0.05, -0.055);
+          g.add(body, sleeveL, sleeveR, colL, colR);
+          break;
+        }
+        case 'hoodie': {
+          const body = fill(new THREE.BoxGeometry(0.15, 0.045, 0.13), f);
+          body.position.y = 0.028;
+          const sleeveL = fill(new THREE.BoxGeometry(0.07, 0.032, 0.055), f);
+          const sleeveR = sleeveL.clone();
+          sleeveL.position.set(-0.1, 0.026, 0.01);
+          sleeveR.position.set(0.1, 0.026, 0.01);
+          const hood = fill(new THREE.SphereGeometry(0.055, 12, 10), f);
+          hood.position.set(0, 0.05, -0.08);
+          const collar = mark(new THREE.BoxGeometry(0.05, 0.012, 0.02), m);
+          collar.position.set(0, 0.055, -0.04);
+          g.add(body, sleeveL, sleeveR, hood, collar);
+          break;
+        }
+        case 'tank': {
+          const body = fill(new THREE.BoxGeometry(0.13, 0.038, 0.12), f);
+          body.position.y = 0.024;
+          const collar = mark(new THREE.BoxGeometry(0.07, 0.014, 0.028), m);
+          collar.position.set(0, 0.05, -0.05);
+          g.add(body, collar);
+          break;
+        }
+        case 'sweater': {
+          const body = fill(new THREE.BoxGeometry(0.16, 0.06, 0.14), f);
+          body.position.y = 0.035;
+          const sleeveL = fill(new THREE.BoxGeometry(0.055, 0.045, 0.06), f);
+          const sleeveR = sleeveL.clone();
+          sleeveL.position.set(-0.1, 0.03, 0.01);
+          sleeveR.position.set(0.1, 0.03, 0.01);
+          const collar = mark(new THREE.BoxGeometry(0.05, 0.014, 0.022), m);
+          collar.position.set(0, 0.07, -0.055);
+          g.add(body, sleeveL, sleeveR, collar);
+          break;
+        }
+        case 'pants': {
+          const legL = fill(new THREE.BoxGeometry(0.055, 0.035, 0.24), f);
+          const legR = legL.clone();
+          legL.position.set(-0.045, 0.02, 0);
+          legR.position.set(0.045, 0.02, 0);
+          const yoke = fill(new THREE.BoxGeometry(0.13, 0.035, 0.07), f);
+          yoke.position.set(0, 0.02, -0.085);
+          g.add(legL, legR, yoke);
+          break;
+        }
+        case 'shorts': {
+          const legL = fill(new THREE.BoxGeometry(0.06, 0.035, 0.11), f);
+          const legR = legL.clone();
+          legL.position.set(-0.045, 0.02, 0);
+          legR.position.set(0.045, 0.02, 0);
+          const yoke = fill(new THREE.BoxGeometry(0.14, 0.035, 0.055), f);
+          yoke.position.set(0, 0.02, -0.035);
+          g.add(legL, legR, yoke);
+          break;
+        }
+        case 'jeans': {
+          const legL = fill(new THREE.BoxGeometry(0.055, 0.035, 0.24), f);
+          const legR = legL.clone();
+          legL.position.set(-0.045, 0.02, 0);
+          legR.position.set(0.045, 0.02, 0);
+          const waist = fill(new THREE.BoxGeometry(0.14, 0.03, 0.05), f);
+          waist.position.set(0, 0.035, -0.1);
+          const pocket = mark(new THREE.BoxGeometry(0.04, 0.008, 0.04), m);
+          pocket.position.set(0.03, 0.052, -0.09);
+          g.add(legL, legR, waist, pocket);
+          break;
+        }
+        case 'skirt': {
+          const hem = fill(new THREE.CylinderGeometry(0.12, 0.05, 0.06, 12), f);
+          hem.position.y = 0.03;
+          g.add(hem);
+          break;
+        }
+        case 'sweatpants': {
+          const legL = fill(new THREE.BoxGeometry(0.075, 0.04, 0.24), f);
+          const legR = legL.clone();
+          legL.position.set(-0.05, 0.022, 0);
+          legR.position.set(0.05, 0.022, 0);
+          const yoke = fill(new THREE.BoxGeometry(0.16, 0.04, 0.07), f);
+          yoke.position.set(0, 0.022, -0.085);
+          const ankleL = fill(new THREE.BoxGeometry(0.045, 0.03, 0.04), f);
+          const ankleR = ankleL.clone();
+          ankleL.position.set(-0.05, 0.018, 0.11);
+          ankleR.position.set(0.05, 0.018, 0.11);
+          g.add(legL, legR, yoke, ankleL, ankleR);
+          break;
+        }
+        case 'cargo_shorts': {
+          const legL = fill(new THREE.BoxGeometry(0.06, 0.035, 0.11), f);
+          const legR = legL.clone();
+          legL.position.set(-0.045, 0.02, 0);
+          legR.position.set(0.045, 0.02, 0);
+          const yoke = fill(new THREE.BoxGeometry(0.14, 0.035, 0.055), f);
+          yoke.position.set(0, 0.02, -0.035);
+          const pocketL = fill(new THREE.BoxGeometry(0.035, 0.03, 0.05), f);
+          const pocketR = pocketL.clone();
+          pocketL.position.set(-0.085, 0.02, 0);
+          pocketR.position.set(0.085, 0.02, 0);
+          g.add(legL, legR, yoke, pocketL, pocketR);
+          break;
+        }
+        default: {
+          g.add(fill(new THREE.BoxGeometry(0.14, 0.04, 0.12), f));
+        }
+      }
+      rim(g);
+      return g;
+    }
+
+    const gallery = document.getElementById('gallery');
+    const cards = [];
+
+    for (const group of CATALOG) {
+      const section = document.createElement('section');
+      const h2 = document.createElement('h2');
+      h2.textContent = `${group.category} → ${group.drawer} drawer`;
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+      section.append(h2, grid);
+      gallery.append(section);
+
+      for (const [id, label] of group.items) {
+        const figure = document.createElement('figure');
+        const canvas = document.createElement('canvas');
+        canvas.width = SIZE;
+        canvas.height = SIZE;
+        const cap = document.createElement('figcaption');
+        cap.innerHTML = `<strong>${label}</strong><span><code>${id}</code></span>`;
+        figure.append(canvas, cap);
+        grid.append(figure);
+        const mesh = buildGarmentMesh(id);
+        cards.push({ canvas, mesh, ctx: canvas.getContext('2d') });
+      }
+    }
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(SIZE, SIZE);
+    renderer.setClearColor(0x32343a, 1);
+    renderer.domElement.style.display = 'none';
+    document.body.append(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 1.1));
+    const key = new THREE.DirectionalLight(0xffffff, 1.15);
+    key.position.set(0.6, 1.2, 0.8);
+    scene.add(key);
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 10);
+    const target = new THREE.Vector3(0, 0.03, 0);
+
+    function placeCamera(mode) {
+      if (mode === 'top') camera.position.set(0, 0.72, 0.02);
+      else camera.position.set(0.38, 0.42, 0.48);
+      camera.lookAt(target);
+    }
+
+    let view = 'threeQuarter';
+    let spin = true;
+    document.querySelectorAll('input[name="view"]').forEach((el) => {
+      el.addEventListener('change', () => { view = el.value; });
+    });
+    document.getElementById('spin').addEventListener('change', (e) => { spin = e.target.checked; });
+
+    let t = 0;
+    function frame(now) {
+      requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - t) / 1000 || 0);
+      t = now;
+      placeCamera(view);
+      for (const card of cards) {
+        if (spin) card.mesh.rotation.y += dt * 0.7;
+        scene.add(card.mesh);
+        renderer.render(scene, camera);
+        scene.remove(card.mesh);
+        card.ctx.drawImage(renderer.domElement, 0, 0, SIZE, SIZE);
+      }
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

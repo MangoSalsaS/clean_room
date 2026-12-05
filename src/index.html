@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clean Room Env</title>
+  </head>
+  <body>
+    <div id="stage">
+      <section class="pane" id="overview-pane">
+        <p class="pane-label">Overview</p>
+        <canvas id="overview-scene"></canvas>
+      </section>
+      <section class="pane" id="robot-pane">
+        <p class="pane-label">Robot view</p>
+        <canvas id="robot-scene"></canvas>
+      </section>
+    </div>
+    <div id="tally">
+      <p class="tally-row">
+        <span class="tally-label">In place</span>
+        <span data-tally-correct>0</span>
+      </p>
+      <p class="tally-row">
+        <span class="tally-label">Untidy</span>
+        <span data-tally-untidy>8</span>
+      </p>
+    </div>
+    <div id="hud">
+      <p class="hud-title">Clean room</p>
+      <ul class="hud-keys">
+        <li><kbd>&larr;</kbd> <kbd>&rarr;</kbd> <kbd>&uarr;</kbd> <kbd>&darr;</kbd> strafe</li>
+        <li><kbd>Q</kbd> turn left · <kbd>E</kbd> turn right</li>
+        <li><kbd>P</kbd>/<kbd>Space</kbd> pick up · <kbd>D</kbd> drop</li>
+        <li><kbd>1</kbd>–<kbd>4</kbd> select drawer · <kbd>O</kbd> open · <kbd>C</kbd> close</li>
+        <li><kbd>R</kbd> reset seed · <kbd>N</kbd> next seed · <kbd>G</kbd> ground truth</li>
+      </ul>
+      <p class="hud-readout">
+        seed <span data-seed>0</span> · step <span data-step>0</span> · heading
+        <span data-heading>north</span>
+      </p>
+      <p class="hud-readout">
+        drawer <span data-selected>top_left</span> · held <span data-held>none</span> · sorted
+        <span data-progress>0/8</span>
+      </p>
+      <p class="hud-readout hud-last">last <span data-last>&mdash;</span></p>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+import * as THREE from 'three';
+
+export const materials = {
+  floor: new THREE.MeshStandardMaterial({ color: 0xc4b8a5, roughness: 0.92, metalness: 0.02 }),
+  gridLine: new THREE.LineBasicMaterial({ color: 0xb0a48f }),
+  wall: new THREE.MeshStandardMaterial({ color: 0xe8e0d4, roughness: 0.86, metalness: 0.0 }),
+  trim: new THREE.MeshStandardMaterial({ color: 0x8a7a68, roughness: 0.7, metalness: 0.05 }),
+  wood: new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.72, metalness: 0.04 }),
+  woodDark: new THREE.MeshStandardMaterial({ color: 0x5c3a1e, roughness: 0.75, metalness: 0.04 }),
+  mattress: new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.9, metalness: 0.0 }),
+  blanket: new THREE.MeshStandardMaterial({ color: 0x3d5a80, roughness: 0.85, metalness: 0.0 }),
+  pillow: new THREE.MeshStandardMaterial({ color: 0xf7f2e8, roughness: 0.88, metalness: 0.0 }),
+  fabric: new THREE.MeshStandardMaterial({ color: 0x6d6875, roughness: 0.88, metalness: 0.0 }),
+  cushion: new THREE.MeshStandardMaterial({ color: 0xb5838d, roughness: 0.86, metalness: 0.0 }),
+  dresser: new THREE.MeshStandardMaterial({ color: 0x6b4f3a, roughness: 0.7, metalness: 0.05 }),
+  drawer: new THREE.MeshStandardMaterial({ color: 0x8a6a4b, roughness: 0.68, metalness: 0.05 }),
+  robot: new THREE.MeshStandardMaterial({ color: 0x4cc9f0, roughness: 0.4, metalness: 0.15 }),
+  robotAccent: new THREE.MeshStandardMaterial({ color: 0xf72585, roughness: 0.35, metalness: 0.1 }),
+  robotPulse: new THREE.MeshStandardMaterial({ color: 0xff4d4d, roughness: 0.4, metalness: 0.1, emissive: 0x661111 }),
+  access: new THREE.MeshStandardMaterial({
+    color: 0x90be6d,
+    transparent: true,
+    opacity: 0.28,
+    roughness: 1,
+    metalness: 0,
+  }),
+  labelHeadwear: new THREE.MeshStandardMaterial({ color: 0xe6c84a, roughness: 0.5, metalness: 0 }),
+  labelInnerwear: new THREE.MeshStandardMaterial({ color: 0xc4a6e0, roughness: 0.5, metalness: 0 }),
+  labelTops: new THREE.MeshStandardMaterial({ color: 0x2a9d8f, roughness: 0.5, metalness: 0 }),
+  labelBottoms: new THREE.MeshStandardMaterial({ color: 0xe07a5f, roughness: 0.5, metalness: 0 }),
+};

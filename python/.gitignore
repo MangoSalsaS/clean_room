@@ -1,0 +1,12 @@
+# Local to the Python package (root .gitignore also covers these)
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.pyc
+*.egg-info/
+demo_robot.jpg
+demo_overview.jpg
