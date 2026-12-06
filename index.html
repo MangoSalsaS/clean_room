@@ -51,14 +51,16 @@
     </section>
 
     <section class="section walkthrough" id="walkthrough" aria-labelledby="walkthrough-title">
-      <div class="shell walkthrough-inner">
-        <h2 id="walkthrough-title">Project walkthrough</h2>
-        <p>A one-minute narrated overview of the room-cleaning task, how the robot learns, and what the experiments found.</p>
-        <video controls playsinline preload="none" width="1920" height="1080"
-          poster="assets/project-walkthrough.jpg" aria-labelledby="walkthrough-title">
-          <source src="assets/project-walkthrough.mp4" type="video/mp4">
-          <a href="assets/project-walkthrough.mp4">Download the walkthrough video (MP4)</a>
-        </video>
+      <div class="shell media-columns walkthrough-inner">
+        <div class="walkthrough-main">
+          <h2 id="walkthrough-title">Project walkthrough</h2>
+          <p>A one-minute narrated overview of the room-cleaning task, how the robot learns, and what the experiments found.</p>
+          <video controls playsinline preload="none" width="1920" height="1080"
+            poster="assets/project-walkthrough.jpg" aria-labelledby="walkthrough-title">
+            <source src="assets/project-walkthrough.mp4" type="video/mp4">
+            <a href="assets/project-walkthrough.mp4">Download the walkthrough video (MP4)</a>
+          </video>
+        </div>
       </div>
     </section>
 
@@ -109,7 +111,7 @@
           <h2 id="replays-title">Inside the rollout</h2>
           <p>Compare two five-garment rooms recorded on Apple Metal. Play the video to see the overhead and robot-camera views, or scrub the action log to inspect individual decisions.</p>
         </div>
-        <div class="replay-card">
+        <div class="media-columns replay-card">
           <div class="replay-main">
             <label class="replay-select">Recorded run
               <select id="run">
