@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Si Chen’s CS230 project on compact visual policies for camera-only room cleaning. Explore the benchmark and replay the robot’s decisions.">
+  <meta name="theme-color" content="#191b18">
+  <title>CleanRoom · Camera-Only Room Cleaning</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="data.js"></script>
+  <script defer src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="#top"><img src="assets/icon.svg" alt="" width="32" height="32">CleanRoom</a>
+      <nav aria-label="Main navigation">
+        <a href="#results">Results</a><a href="#replays">Replays</a><a href="#methods">Methods</a>
+      </nav>
+      <a class="header-paper" href="assets/final-report.pdf">Read the paper</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> Stanford CS230 · Si Chen</p>
+          <h1 id="hero-title">Camera-only<br>room cleaning<span>.</span></h1>
+          <p class="hero-lede">Can a small robot learn to sort clothes using only what it sees? We trained compact visual policies to search a simulated bedroom, pick up garments, and put them in the right drawers.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#results">Explore the results</a>
+            <a class="button secondary" href="#replays">Watch a replay</a>
+          </div>
+        </div>
+        <figure class="hero-art">
+          <div class="art-label"><span></span> CleanRoom simulator</div>
+          <img src="assets/room.webp" alt="Overhead view of the simulated bedroom with a mobile robot, dresser, bed, and bench">
+          <figcaption>12 × 10 grid · Overhead view</figcaption>
+        </figure>
+      </div>
+      <div class="shell stats" aria-label="Project at a glance">
+        <div><strong>5.5M</strong><span>ViT policy parameters</span></div>
+        <div><strong>200</strong><span>Shared test scenes</span></div>
+        <div><strong>23.0%</strong><span>Rooms completed by PPO</span></div>
+        <div><strong>58.2%</strong><span>Garments stored by PPO</span></div>
+      </div>
+    </section>
+
+    <section class="section results" id="results" aria-labelledby="results-title">
+      <div class="shell">
+        <p class="eyebrow"><span></span> Evaluation</p>
+        <div class="section-heading">
+          <h2 id="results-title">How well did the<br class="desktop-break"> robot clean?</h2>
+          <p>PPO and DAgger both improved on imitation learning. PPO had the highest measured completion overall, while DAgger finished more one-garment rooms. The overall gap between them was inconclusive.</p>
+        </div>
+        <div class="chart-card">
+          <div class="chart-controls">
+            <div>
+              <h3>Compare policies</h3>
+              <p id="sample">200 shared test rooms · 600 garments</p>
+            </div>
+            <div class="filters">
+              <label>Metric
+                <select id="metric">
+                  <option value="completion">Room completion</option>
+                  <option value="stored">Garments correctly stored</option>
+                  <option value="rejected">Rejected actions</option>
+                </select>
+              </label>
+              <label>Room size
+                <select id="size">
+                  <option value="all">All rooms</option>
+                  <option value="1">1 garment</option>
+                  <option value="2">2 garments</option>
+                  <option value="3">3 garments</option>
+                  <option value="4">4 garments</option>
+                  <option value="5">5 garments</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div id="chart" class="chart" aria-live="polite" aria-atomic="true"></div>
+          <p id="chart-note" class="chart-note"></p>
+          <noscript><p>PPO completed 46 of 200 rooms, DAgger completed 42, and imitation completed 7. Enable JavaScript to explore the full comparison.</p></noscript>
+        </div>
+      </div>
+    </section>
+
+    <section class="section replays" id="replays" aria-labelledby="replays-title">
+      <div class="shell">
+        <p class="eyebrow"><span></span> Recorded PPO runs</p>
+        <div class="section-heading">
+          <h2 id="replays-title">Inside the rollout</h2>
+          <p>Compare two five-garment rooms recorded on Apple Metal. Play the video to see the overhead and robot-camera views, or scrub the action log to inspect individual decisions.</p>
+        </div>
+        <div class="replay-card">
+          <div class="replay-main">
+            <label class="replay-select">Recorded run
+              <select id="run">
+                <option value="900059">Completed room · Seed 900059</option>
+                <option value="900114">Reached action limit · Seed 900114</option>
+              </select>
+            </label>
+            <video id="video" controls playsinline preload="metadata" poster="assets/seed-900059.webp" src="assets/seed-900059.mp4" aria-label="PPO replay with overhead and robot-camera views"></video>
+          </div>
+          <div class="replay-inspector">
+            <h3>Action log</h3>
+            <p class="inspector-description">Explore the recorded decisions independently of video playback.</p>
+            <div class="action-summary">
+              <div><strong id="stored">0/5</strong><span>Garments stored</span></div>
+              <div><strong id="step-count">0/143</strong><span>Actions taken</span></div>
+            </div>
+            <div class="progress-strip" id="progress-strip" aria-hidden="true"></div>
+            <label class="step-label" for="step">Inspect action</label>
+            <input type="range" id="step" min="0" max="143" value="0">
+            <div class="step-buttons">
+              <button type="button" id="prev">Previous</button><button type="button" id="next">Next</button><button type="button" id="last">Final state</button>
+            </div>
+            <p class="action-description" id="action-description" aria-live="polite">Starting state · No action taken</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section methods" id="methods" aria-labelledby="methods-title">
+      <div class="shell">
+        <p class="eyebrow"><span></span> Approach</p>
+        <div class="section-heading">
+          <h2 id="methods-title">From pixels<br class="desktop-break"> to actions</h2>
+          <p>The robot sees four consecutive RGB frames from its own camera. The ViT tiles them into one image and chooses one of 13 discrete actions. To finish, it must store every garment and close all drawers.</p>
+        </div>
+        <div class="pipeline" aria-label="Camera-only policy loop">
+          <div><b>4</b><span>Recent camera frames</span></div>
+          <div><b>2 × 2</b><span>Image composite</span></div>
+          <div><b>ViT-Tiny</b><span>Visual policy</span></div>
+          <div><b>13</b><span>Available actions</span></div>
+        </div>
+        <div class="method-list">
+          <details open><summary><span>Imitation learning</span><span>Expert demonstrations</span></summary><p>The ViT learns to predict the expert’s next action from 1,200 training episodes. This checkpoint initializes both PPO and DAgger.</p></details>
+          <details><summary><span>PPO</span><span>Simulator rewards</span></summary><p>Proximal Policy Optimization fine-tunes the ViT on its own rollouts. The reward favors full completion and penalizes steps and rejected actions. Validation selects the checkpoint at 210,000 transitions.</p></details>
+          <details><summary><span>DAgger</span><span>Expert feedback during rollouts</span></summary><p>Dataset Aggregation asks an expert to label observations the policy actually encounters. Four rounds add 20,000 labels that are mixed with the original demonstrations during training.</p></details>
+          <details><summary><span>SmolVLM</span><span>Vision-language baseline</span></summary><p>SmolVLM-256M-Instruct receives four separate frames and fixed task instructions. It learns from expert actions through LoRA adaptation. The three training runs showed no clear completion gain over ViT imitation.</p></details>
+        </div>
+        <aside class="scope"><strong>Scope of the benchmark</strong><p>Held-out scenes vary robot starts, garments, and placements within a fixed layout. Pickup and storage use discrete simulator actions. Each ViT method uses one training seed.</p></aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div><a class="wordmark" href="#top"><img src="assets/icon.svg" alt="" width="32" height="32">CleanRoom</a><p>Si Chen · Stanford CS230</p></div>
+      <div class="footer-links"><a href="assets/final-report.pdf">Final report (PDF)</a><a href="https://github.com/MangoSalsaS/clean_room">Project repository</a></div>
+    </div>
+  </footer>
+</body>
+</html>
